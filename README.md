@@ -44,6 +44,16 @@ I have published the third (and last) part of the series: [**How DreamerV3 dream
 
 ![](assets/images/image-pick-part-3.png)
 
+## Setup
+
+The hands-on simulation scripts use Python 3.12 managed with [`uv`](https://docs.astral.sh/uv/):
+
+```bash
+uv sync
+```
+
+See [robotics_mechanics/README.md](robotics_mechanics/README.md) for downloading the SO-101 MuJoCo scene and running scripts (including `mjpython` on macOS for the interactive viewer).
+
 ## References
 
 Some of the material that got me started, in case it is useful for someone else:
