@@ -1,7 +1,7 @@
 [project]
 name = "learning-physical-ai"
 version = "0.1.0"
-description = "Hands-on Physical AI learning notes and robotics mechanics labs"
+description = "Hands-on Physical AI learning notes and robotics mechanics exercises"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
