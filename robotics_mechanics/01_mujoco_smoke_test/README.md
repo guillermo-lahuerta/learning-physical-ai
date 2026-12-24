@@ -7,11 +7,13 @@ Get the shared SO-101 tabletop scene (`lerobot/so101-tabletop-mujoco`) running l
 - **Machine:** MacBook Pro M1 (32 GB, macOS arm64)
 - **Python / packages:** Managed via root `pyproject.toml` (Python 3.12, `mujoco>=4.1.0`, `huggingface-hub>=2.6.0`); see [../README.md](../README.md) for setup
 - **Scene snapshot:** `lerobot/so101-tabletop-mujoco` pinned at commit `e68145d8bd793c27fa2c13e31369a616895c5acb` via [download_scene.py](../download_scene.py) into gitignored `robotics_mechanics/assets/so101-tabletop-mujoco/` (`/robotics_mechanics/assets/` in `.gitignore`)
-- **Script:** [smoke_test.py](smoke_test.py)
-  - Headless: `uv run python robotics_mechanics/01_mujoco_smoke_test/smoke_test.py`
-  - Viewer (macOS requires `mjpython`): `uv run mjpython robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --viewer`
-  - Raw XML spawn: `uv run python robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --raw`
-  - MJCF experiment: `uv run python robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --exp`
+- **Script:** [smoke_test.py](smoke_test.py) (viewer keys: `Space` pause/play, `Right` step 1 tick, `Backspace` reset; add `--paused` to start frozen at `t=0`; drop `--viewer --paused` and use `uv run python` for headless runs)
+
+| Mode | Command (macOS viewer) | Expected visuals |
+| :--- | :--- | :--- |
+| Default | `uv run mjpython robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --viewer` | Arm folded in home pose with 4 cubes in a 2×2 grid beside the green box; stays still at equilibrium until you drag a **Control** slider or `Ctrl + right-drag` a cube. |
+| `--raw` | `uv run mjpython robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --raw --viewer --paused` | Arm starts upright (all-zero pose) and all 4 cubes spawn overlapping as one flickering cube; stepping bursts them apart and flings the yellow cube off the table onto the floor. |
+| `--exp` | `uv run mjpython robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --exp --viewer --paused` | Arm in home pose; the red cube sinks straight through the table and floor (collisions off), the blue cube stays frozen floating 12 cm mid-air (fixed body, still solid), and green/yellow rest normally. |
 
 ## Observation
 - **Programmatic `MjSpec` assembly & default timestep (important for fixed-rate control):**
@@ -50,6 +52,6 @@ Get the shared SO-101 tabletop scene (`lerobot/so101-tabletop-mujoco`) running l
 ## What Broke
 - **Loading `so101_tabletop.xml` directly has no robot arm:** Caught during planning before writing code; requires `MjSpec.attach` + copying `arm.option`.
 - **`KeyError: np.int32(0)` on joint-type lookup:** `model.jnt_type[i]` returns `np.int32`, which does not match dict keys typed as `mujoco.mjtJoint` enums unless wrapped via `mujoco.mjtJoint(model.jnt_type[i])`.
-- **`Space` did nothing in `launch_passive`:** Unlike managed `mujoco.viewer.launch`, `launch_passive` hands stepping control to our Python loop, so Space does not pause unless wired via `key_callback`. Also, at static equilibrium (cubes flat on table, `ctrl == qpos`), nothing moves until you drag a **Control** slider or double-click a cube + **Ctrl + right-drag**.
+- **`Space` did nothing in `launch_passive`:** Unlike managed `mujoco.viewer.launch`, `launch_passive` hands stepping control to our Python loop, so pause/step/reset keys do nothing until wired via `key_callback` (now bound to `Space` = pause/play, `Right` = step 1 tick, `Backspace` = reset, plus `--paused` to start frozen at `t=0`). Also, at static equilibrium (cubes flat on table, `ctrl == qpos`), nothing moves until you drag a **Control** slider or double-click a cube + **Ctrl + right-drag**.
 - **Benign MuJoCo 4.1.0 warning:** `spec.attach(..., prefix="")` emits `UserWarning: Attaching a spec with an empty prefix may prevent the model from being saved correctly.` (expected when keeping Menagerie joint names unprefixed to match `env.py`).
 - **Cold `mjpython` launch:** First invocation of `uv run mjpython` took ~18 s on macOS before subsequent runs became fast.

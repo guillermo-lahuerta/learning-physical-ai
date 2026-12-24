@@ -9,8 +9,9 @@ Compare with raw XML spawn (overlapping cubes + zero arm pose):
 MJCF experiment (red cube collision off, blue cube fixed in mid-air via MjSpec):
     uv run python robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --exp
 
-Run with interactive viewer (must use mjpython on macOS):
+Run with interactive viewer (must use mjpython on macOS; add --paused to step with Right arrow):
     uv run mjpython robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --viewer
+    uv run mjpython robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --raw --viewer --paused
 """
 
 import argparse
@@ -197,14 +198,52 @@ def run_headless_check(model: mujoco.MjModel, data: mujoco.MjData, raw: bool, st
     print(f"\nReset restored initial qpos: {restored} (t={data.time:.3f}s)")
 
 
-def run_viewer(model: mujoco.MjModel, data: mujoco.MjData, raw: bool) -> None:
-    """Launch MuJoCo passive viewer (requires mjpython on macOS)."""
+def run_viewer(model: mujoco.MjModel, data: mujoco.MjData, raw: bool, paused: bool = False) -> None:
+    """Launch MuJoCo passive viewer with pause/single-step/reset keys (requires mjpython on macOS)."""
+    KEY_SPACE, KEY_BACKSPACE, KEY_RIGHT = 32, 259, 262  # GLFW key codes
+    state = {"paused": paused, "toggle": False, "steps": 0, "reset": False}
+
+    def on_key(keycode: int) -> None:
+        if keycode == KEY_SPACE:
+            state["toggle"] = True
+        elif keycode == KEY_RIGHT:
+            state["steps"] += 1
+        elif keycode == KEY_BACKSPACE:
+            state["reset"] = True
+
     reset_scene(model, data, raw=raw)
-    print("\nLaunching passive viewer (Ctrl+right-drag=perturb, close window to exit)...")
-    with mujoco.viewer.launch_passive(model, data) as viewer:
+    print(
+        "\nLaunching passive viewer "
+        "(Space=pause/play, Right=step 1 tick, Backspace=reset, Ctrl+right-drag=perturb)..."
+    )
+    if paused:
+        print(f"[viewer] paused at t={data.time:.3f}s (press Right to step 1 tick, Space to play)")
+
+    with mujoco.viewer.launch_passive(model, data, key_callback=on_key) as viewer:
         while viewer.is_running():
             step_start = time.perf_counter()
-            mujoco.mj_step(model, data)
+
+            if state["toggle"]:
+                state["toggle"] = False
+                state["paused"] = not state["paused"]
+                print(f"[viewer] {'paused' if state['paused'] else 'running'} (t={data.time:.3f}s)")
+
+            if state["reset"]:
+                state["reset"] = False
+                state["steps"] = 0
+                with viewer.lock():
+                    reset_scene(model, data, raw=raw)
+                print(f"[viewer] reset (t={data.time:.3f}s, {'paused' if state['paused'] else 'running'})")
+            elif state["steps"] > 0:
+                state["paused"] = True
+                state["steps"] -= 1
+                with viewer.lock():
+                    mujoco.mj_step(model, data)
+                print(f"[viewer] step -> t={data.time:.3f}s  ncon={data.ncon}")
+            elif not state["paused"]:
+                with viewer.lock():
+                    mujoco.mj_step(model, data)
+
             viewer.sync()
             sleep = model.opt.timestep - (time.perf_counter() - step_start)
             if sleep > 0:
@@ -217,6 +256,7 @@ def main() -> None:
     parser.add_argument("--raw", action="store_true", help="Skip clean reset (use raw XML initial poses)")
     parser.add_argument("--exp", action="store_true", help="Apply MJCF experiment (red collision off, blue fixed)")
     parser.add_argument("--viewer", action="store_true", help="Launch passive viewer (use mjpython on macOS)")
+    parser.add_argument("--paused", action="store_true", help="Start viewer paused at t=0 (Right=step, Space=play)")
     args = parser.parse_args()
 
     model = load_model(args.scene, exp=args.exp)
@@ -227,7 +267,7 @@ def main() -> None:
     run_headless_check(model, data, raw=args.raw)
 
     if args.viewer:
-        run_viewer(model, data, raw=args.raw)
+        run_viewer(model, data, raw=args.raw, paused=args.paused)
 
 
 if __name__ == "__main__":
