@@ -1,17 +1,17 @@
 """Minimal MuJoCo + SO-101 smoke test (load, inspect, step, reset, view).
 
 Run headless inspection (clean reset):
-    uv run python robotics_mechanics/01_mujoco_smoke_test/smoke_test.py
+    uv run python sim_setup/01_mujoco_smoke_test/smoke_test.py
 
 Compare with raw XML spawn (overlapping cubes + zero arm pose):
-    uv run python robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --raw
+    uv run python sim_setup/01_mujoco_smoke_test/smoke_test.py --raw
 
 MJCF experiment (red cube collision off, blue cube fixed in mid-air via MjSpec):
-    uv run python robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --exp
+    uv run python sim_setup/01_mujoco_smoke_test/smoke_test.py --exp
 
 Run with interactive viewer (must use mjpython on macOS; add --paused to step with Right arrow):
-    uv run mjpython robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --viewer
-    uv run mjpython robotics_mechanics/01_mujoco_smoke_test/smoke_test.py --raw --viewer --paused
+    uv run mjpython sim_setup/01_mujoco_smoke_test/smoke_test.py --viewer
+    uv run mjpython sim_setup/01_mujoco_smoke_test/smoke_test.py --raw --viewer --paused
 """
 
 import argparse
@@ -79,7 +79,7 @@ def load_model(scene_path: Path, arm_path: Path = ARM_XML, exp: bool = False) ->
         missing_list = "\n  ".join(str(p) for p in missing)
         raise FileNotFoundError(
             f"Scene assets not found:\n  {missing_list}\n"
-            "Download them first with: uv run python robotics_mechanics/download_scene.py"
+            "Download them first with: uv run python sim_setup/download_scene.py"
         )
 
     spec = mujoco.MjSpec.from_file(str(scene_path))

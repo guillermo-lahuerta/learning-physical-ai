@@ -1,4 +1,4 @@
-"""Download the shared lerobot/so101-tabletop-mujoco scene for robotics mechanics exercises."""
+"""Download the shared lerobot/so101-tabletop-mujoco scene for Stage 2 simulator setup."""
 
 from pathlib import Path
 from huggingface_hub import snapshot_download

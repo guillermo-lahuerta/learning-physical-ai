@@ -10,7 +10,8 @@ __pycache__/
 *.py[cod]
 
 # Downloaded Hugging Face / MuJoCo model assets & logs
-/robotics_mechanics/assets/
+**/assets/
+!/assets/
 MUJOCO_LOG.TXT
 
 # Roadmap
