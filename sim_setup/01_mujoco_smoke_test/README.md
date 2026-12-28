@@ -7,7 +7,7 @@ Get the shared SO-101 tabletop scene (`lerobot/so101-tabletop-mujoco`) running l
 - **Machine:** MacBook Pro M1 (32 GB, macOS arm64)
 - **Python / packages:** Managed via root `pyproject.toml` (Python 3.12, `mujoco>=4.1.0`, `huggingface-hub>=2.6.0`); see [../README.md](../README.md) for setup
 - **Scene snapshot:** `lerobot/so101-tabletop-mujoco` pinned at commit `e68145d8bd793c27fa2c13e31369a616895c5acb` via [download_scene.py](../download_scene.py) into gitignored `sim_setup/assets/so101-tabletop-mujoco/` (`**/assets/` in `.gitignore`)
-- **Script:** [smoke_test.py](smoke_test.py) (viewer keys: `Space` pause/play, `Right` step 1 tick, `Backspace` reset; add `--paused` to start frozen at `t=0`; drop `--viewer --paused` and use `uv run python` for headless runs)
+- **Script:** [smoke_test.py](smoke_test.py) (viewer keys: `Space` pause/play, `Right` step 1 tick, `Backspace` reset, `[` / `]` cycle `front`/`top`/`wrist_cam` cameras; add `--paused` to start frozen at `t=0`; drop `--viewer --paused` and use `uv run python` for headless runs)
 
 | Mode | Command (macOS viewer) | Expected visuals |
 | :--- | :--- | :--- |
