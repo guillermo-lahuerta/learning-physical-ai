@@ -52,7 +52,7 @@ The hands-on simulation scripts use Python 3.12 managed with [`uv`](https://docs
 uv sync
 ```
 
-See [sim_setup/README.md](sim_setup/README.md) for downloading the SO-101 MuJoCo scene and running the Stage 2 simulator & pipeline setup scripts (including `mjpython` on macOS for the interactive viewer).
+See [sim_setup/README.md](sim_setup/README.md) for downloading the SO-101 MuJoCo scene and running the simulator setup scripts (including `mjpython` on macOS for the interactive viewer).
 
 ## References
 

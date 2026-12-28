@@ -1,6 +1,6 @@
 # Simulator & Pipeline Setup
 
-Stage 2 starter scripts and notes for verifying the virtual **SO-101** simulator (`lerobot/so101-tabletop-mujoco`), virtual cameras, joint/action unit conventions, and Google Colab GPU + Drive checkpointing before starting Stage 3 training experiments.
+Starter scripts and notes for verifying the virtual **SO-101** simulator (`lerobot/so101-tabletop-mujoco`), virtual cameras, joint/action unit conventions, and Google Colab GPU + Drive checkpointing before running training experiments.
 
 ## Setup
 
@@ -30,8 +30,8 @@ This repository uses [`uv`](https://docs.astral.sh/uv/) for Python environment m
 
 > **macOS note:** `mujoco.viewer.launch_passive` requires running via `mjpython` (bundled with the `mujoco` package) so macOS runs the GUI loop on the main thread. On headless Linux/Colab, set `MUJOCO_GL=egl`.
 
-## Tasks
+## Contents
 
-| Task | Topic | Notes & Code |
+| # | Topic | Notes & Code |
 | :--- | :--- | :--- |
 | 01 | Local MuJoCo + SO-101 smoke test (load, inspect, step, reset, MJCF tags) | [01_mujoco_smoke_test](01_mujoco_smoke_test/) |
